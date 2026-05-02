@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Student Dashboard</title>
+
+    <style>
+        :root {
+            --bg: #0a0e27;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-hover: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Starfield background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 50px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 10px, #eee, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 5s infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes twinkle { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+
+        body > * { position: relative; z-index: 2; }
+
+        /* TOPBAR */
+        .topbar {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            background: rgba(10, 14, 39, 0.8);
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; color: #fff; }
+
+        .logo {
+            width: 42px; height: 42px; border-radius: 10px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .logo:hover { transform: scale(1.05) rotate(5deg); }
+
+        /* MESSAGE DROPDOWN */
+        .messages-box { position: relative; }
+        .msg-btn { background: none; border: none; font-size: 20px; cursor: pointer; filter: drop-shadow(0 0 5px rgba(255,255,255,0.2)); }
+
+        #messagePanel {
+            position: absolute;
+            right: 0; top: 50px;
+            width: 320px;
+            background: #161b33;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            padding: 16px;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            z-index: 1000;
+            pointer-events: auto;
+        }
+
+        .message { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 0; transition: all 0.3s ease; }
+        .message p { margin: 0; font-size: 14px; color: #e2e8f0; }
+        .message small { color: var(--text-dim); font-size: 11px; }
+        
+        .mark-read-btn {
+            margin-top: 8px;
+            padding: 6px 12px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            pointer-events: auto;
+        }
+        
+        .mark-read-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+        
+        .mark-read-btn:active {
+            transform: translateY(0);
+        }
+
+        /* HEADER */
+        .header {
+            max-width: 1100px;
+            margin: 40px auto 10px;
+            padding: 0 20px;
+        }
+
+        .avatar {
+            width: 60px; height: 60px; border-radius: 14px;
+            background: linear-gradient(45deg, #4f46e5, #ec4899);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 800; font-size: 22px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .muted { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--glass);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: var(--glass-hover);
+            border-color: var(--accent);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+
+        .title { font-size: 18px; font-weight: 700; color: #fff; }
+        .desc { color: var(--text-dim); font-size: 14px; line-height: 1.4; }
+
+        .link {
+            text-decoration: none;
+            color: white;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: var(--accent);
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .link:hover {
+            background: #4f46e5;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* STUDENT TOOLS */
+        .tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        .tool {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid var(--glass-border);
+            transition: 0.2s;
+        }
+
+        .tool:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.03);
+            border-color: var(--accent);
+        }
+
+        .tool img {
+            width: 18px; height: 18px;
+            filter: brightness(0) invert(1); /* Makes black icons white to fit the theme */
+        }
+
+
+    </style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="brand">
+        <div class="logo" onclick="window.location='student_profile.html'">ST</div>
+        <div>
+            <div class="title" style="font-size:16px; margin:0;">Student Portal</div>
+            <div style="font-size:11px; color:var(--text-dim)">Manage Your Academic Data</div>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:20px">
+        <div class="messages-box">
+            <button class="msg-btn" onclick="toggleMessages()">🔔</button>
+            <div id="messagePanel">
+                <div id="messagesList">Loading...</div>
+            </div>
+        </div>
+        <div id="studentName" style="color:var(--text-dim); font-size:14px; font-weight:500;">Loading...</div>
+        <button onclick="logout()" style="padding:8px 16px;border-radius:10px;border:0;background:rgba(239, 68, 68, 0.2);color:#f87171;cursor:pointer;font-weight:600;border:1px solid rgba(239, 68, 68, 0.2)">
+            Logout
+        </button>
+    </div>
+</div>
+
+<div class="header">
+    <div style="display:flex;gap:18px;align-items:center">
+        <div class="avatar" id="studentShort">--</div>
+        <div>
+            <div id="studentFullName" style="font-weight:800; font-size:22px;">Loading...</div>
+            <div class="muted" id="studentMeta">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="grid">
+        <div class="card">
+            <div class="title">Profile</div>
+            <div class="desc">View & edit your personal details and academic credentials.</div>
+            <a class="link" href="student_profile.html">Open Profile</a>
+        </div>
+
+        <div class="card">
+            <div class="title">Marks & Grades</div>
+            <div class="desc">Track your semester-wise performance and CGPA results.</div>
+            <a class="link" href="student_marks.html">View Grades</a>
+        </div>
+
+        <div class="card">
+            <div class="title">Activity Points</div>
+            <div class="desc">Upload certificates for mandatory student activity points.</div>
+            <a class="link" href="student_certificates.html">Upload Now</a>
+        </div>
+
+        <div class="card">
+            <div class="title">Achievements</div>
+            <div class="desc">Showcase your hackathons, sports, and other accomplishments.</div>
+            <a class="link" href="student_achievements.html">Open Portfolio</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="title">Student Tools</div>
+        <div class="desc" style="margin-bottom:15px;">Helpful academic & career resources for tech students.</div>
+        <div class="tools">
+            <a class="tool" href="https://www.calculator.net/gpa-calculator.html" target="_blank">
+                <img src="https://img.icons8.com/ios-filled/50/calculator.png"/> GPA Calc
+            </a>
+            <a class="tool" href="https://chat.openai.com" target="_blank">
+                <img src="https://img.icons8.com/ios-filled/50/chatgpt.png"/> ChatGPT
+            </a>
+            <a class="tool" href="https://resumake.io" target="_blank">
+                <img src="https://img.icons8.com/ios-filled/50/resume.png"/> Resumake
+            </a>
+            <a class="tool" href="https://github.com" target="_blank">
+                <img src="https://img.icons8.com/ios-filled/50/github.png"/> GitHub
+            </a>
+            <a class="tool" href="https://leetcode.com" target="_blank">
+                <img src="https://img.icons8.com/ios-filled/50/code.png"/> LeetCode
+            </a>
+            <a class="tool" href="https://roadmap.sh" target="_blank">
+                <img src="https://img.icons8.com/ios-filled/50/road.png"/> Roadmaps
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let messagesLoaded=false;
+
+    async function toggleMessages(){
+        const panel=document.getElementById("messagePanel");
+        if(panel.style.display==="none" || panel.style.display===""){
+            panel.style.display="block";
+            if(!messagesLoaded){ loadMessages(); messagesLoaded=true; }
+        } else {
+            panel.style.display="none";
+        }
+    }
+
+    async function loadMessages(){
+        const res=await fetch("/api/messages/student",{credentials:"include"});
+        const list=document.getElementById("messagesList");
+        const readMessages=JSON.parse(localStorage.getItem("readMessages")) || [];
+        
+        // Add debugging
+        console.log("📨 Fetching messages from /api/messages/student");
+        console.log("Response status:", res.status);
+        
+        if(!res.ok) {
+            console.error("❌ Failed to fetch messages. Status:", res.status);
+            list.innerHTML = "<p style='color: #f87171;'>Error loading messages</p>";
+            return;
+        }
+        
+        const data=await res.json();
+        console.log("📬 Messages received:", data);
+        console.log("Number of messages:", Array.isArray(data) ? data.length : 0);
+        
+        list.innerHTML="";
+        
+        if(!data || !Array.isArray(data) || data.length === 0) {
+            console.log("✅ No messages found");
+            list.innerHTML = "<p style='color: #a0aec0; text-align: center;'>No messages yet</p>";
+            return;
+        }
+        
+        data.forEach(m=>{
+            console.log("Processing message:", m);
+            if(readMessages.includes(m.id)) {
+                console.log("⏭️  Skipping already-read message ID:", m.id);
+                return;
+            }
+            
+            const div=document.createElement("div");
+            div.className="message";
+            div.id=`msg-${m.id}`;
+            
+            const messageText = document.createElement("p");
+            messageText.textContent = m.message || "(Empty message)";
+            
+            const timeText = document.createElement("small");
+            const createdAt = new Date(m.createdAt).toLocaleString();
+            timeText.textContent = createdAt || "Unknown time";
+            
+            div.appendChild(messageText);
+            div.appendChild(timeText);
+            
+            if(!m.isRead) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "mark-read-btn";
+                btn.textContent = "Mark Read";
+                btn.setAttribute("data-id", m.id);
+                btn.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    markRead(m.id);
+                });
+                
+                const br = document.createElement("br");
+                div.appendChild(br);
+                div.appendChild(btn);
+            }
+            
+            list.appendChild(div);
+        });
+    }
+
+    async function markRead(id){
+        console.log("Marking message as read:", id);
+        const messageDiv=document.getElementById(`msg-${id}`);
+        
+        try {
+            const res = await fetch(`/api/messages/${id}/read`, { 
+                method:"POST", 
+                credentials:"include",
+                headers: {'Content-Type': 'application/json'}
+            });
+            
+            if(!res.ok){
+                console.error("Failed to mark message as read:", res.status);
+            }
+        } catch(err) {
+            console.error("Error marking message as read:", err);
+        }
+        
+        // Remove message from UI regardless of API success
+        if(messageDiv) {
+            messageDiv.style.opacity = "0";
+            messageDiv.style.transform = "translateX(20px)";
+            setTimeout(() => {
+                if(messageDiv && messageDiv.parentElement) messageDiv.remove();
+            }, 300);
+        }
+        
+        // Store in localStorage
+        const readMessages=JSON.parse(localStorage.getItem("readMessages")) || [];
+        if(!readMessages.includes(id)) readMessages.push(id);
+        localStorage.setItem("readMessages",JSON.stringify(readMessages));
+        
+        console.log("Message removed and stored in localStorage");
+    }
+
+    async function checkProfile(){
+        const res=await fetch('/api/student/me',{credentials:'include'});
+        if(res.status===401){ window.location="index.html"; return; }
+        if(res.status===404){ window.location="student_setup.html"; return; }
+        const student=await res.json();
+        let name = localStorage.getItem("studentName") || student.name || student.username || "Student";
+        const initials=name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
+        document.getElementById("studentShort").textContent=initials;
+        document.getElementById("studentFullName").textContent=name;
+        const department = localStorage.getItem("studentDepartment") || student.department || "N/A";
+        const year = localStorage.getItem("studentYear") || student.academicYear || "N/A";
+        document.getElementById("studentMeta").textContent= `Email: ${student.email||"N/A"} • USN: ${student.usn||"N/A"} • Dept: ${department} • Yr: ${year}`;
+        document.getElementById("studentName").textContent=name;
+        return Promise.resolve();
+    }
+
+    checkProfile().then(() => {
+        localStorage.removeItem("studentName");
+        localStorage.removeItem("studentDepartment");
+        localStorage.removeItem("studentYear");
+    }).catch(err => console.error(err));
+
+    // Notification functions removed - Check student profile for rejections
+
+    async function logout(){
+        await fetch('/api/auth/logout',{ method:'POST', credentials:'include' });
+        window.location="index.html";
+    }
+</script>
+
+</body>
+</html>

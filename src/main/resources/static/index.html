@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Student Portal</title>
+    <style>
+        :root {
+            --bg: #0a0e27;
+            --card-bg: #ffffff;
+            --accent: #667eea;
+            --accent-hover: #764ba2;
+            --text-main: #1a2a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* Starfield background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 60px 70px, #fff, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 50px 50px, #ddd, rgba(0, 0, 0, 0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 90px 10px, #eee, rgba(0, 0, 0, 0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 5s infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        body > * { position: relative; z-index: 2; }
+
+        /* Topbar */
+        .topbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+            background: rgba(10, 14, 39, 0.8);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+            width: 480px;
+            text-align: center;
+            animation: fadeIn 0.6s ease-in-out;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .login-box h2 {
+            margin-bottom: 25px;
+            font-size: 24px;
+            color: var(--text-main);
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 6px rgba(106, 17, 203, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            background: linear-gradient(135deg, #5a0eb5, #1e63d6);
+        }
+
+        #toggle-link {
+            cursor: pointer;
+            color: #2575fc;
+            margin-top: 15px;
+            font-size: 14px;
+            display: inline-block;
+            transition: color 0.3s;
+        }
+
+        #toggle-link:hover {
+            color: #6a11cb;
+            text-decoration: underline;
+        }
+
+        #response {
+            margin-top: 15px;
+            color: red;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 20px;
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <div class="brand">
+        <div class="logo">🎓</div>
+        Student Portal
+    </div>
+</div>
+
+<div class="login-box">
+    <h2 id="form-title">User Login</h2>
+
+    <label>Role:</label>
+    <select id="role" required>
+        <option value="STUDENT">Student</option>
+        <option value="MENTOR">Mentor</option>
+    </select>
+
+    <label>Username:</label>
+    <input type="text" id="USN" placeholder="Enter USN" required>
+
+    <label id="email-label" style="display:none;" >Email:</label>
+    <input type="email" id="email" style="display:none;" placeholder="Enter email address" required>
+
+    <label>Password:</label>
+    <input type="password" id="password" placeholder="Enter password" required>
+
+    <label id="confirm-password-label" style="display:none;">Confirm Password:</label>
+    <input type="password" id="confirm-password" placeholder="Confirm password" style="display:none;">
+
+
+    <button onclick="submitForm()" id="submitBtn">Login</button>
+
+    <p id="toggle-link">Don't have an account? Sign Up</p>
+    <p id="response"></p>
+    <p onclick="forgotPassword()" style="cursor:pointer;color:blue;">
+        Forgot Password?
+    </p>
+</div>
+
+<script>
+    let isLogin = true;
+    const USNInput = document.getElementById("USN");
+    const emailInput = document.getElementById("email");
+    const roleInput = document.getElementById("role");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirm-password");
+    const confirmPasswordLabel = document.getElementById("confirm-password-label");
+    const formTitle = document.getElementById("form-title");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleLink = document.getElementById("toggle-link");
+    const responseText = document.getElementById("response");
+    const emailLabel = document.getElementById("email-label");
+
+    document.getElementById("toggle-link").addEventListener("click", () => {
+      isLogin = !isLogin;
+      formTitle.innerText = isLogin ? "User Login" : "User Sign Up";
+      submitBtn.innerText = isLogin ? "Login" : "Sign Up";
+      toggleLink.innerText = isLogin ? "Don't have an account? Sign Up" : "Already have an account? Login";
+      responseText.innerText = "";
+
+      if (isLogin) {
+        confirmPasswordLabel.style.display = 'none';
+        confirmPasswordInput.style.display = 'none';
+        confirmPasswordInput.value = '';
+        emailLabel.style.display = 'none';
+        emailInput.style.display = 'none';
+      } else {
+        confirmPasswordLabel.style.display = 'block';
+        confirmPasswordInput.style.display = 'block';
+        emailLabel.style.display = 'block';
+        emailInput.style.display = 'block';
+      }
+    });
+    async function forgotPassword() {
+  const email = prompt("Enter your email:");
+  if (!email) return;
+
+  const res = await fetch("/api/auth/forgot-password", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: new URLSearchParams({ email })
+  });
+
+  alert(await res.text());
+}
+
+    async function submitForm() {
+      const username = USNInput.value.trim();
+      const password = passwordInput.value;
+      const role = roleInput.value;
+      const email = emailInput.value.trim();
+      const endpoint = isLogin ? "/api/auth/login" : "/api/auth/signup";
+      responseText.innerText = "";
+
+      if (!isLogin) {
+        const confirmPassword = confirmPasswordInput.value;
+
+        if (username.length !== 10) {
+          responseText.innerText = "Error: USN must be exactly 10 characters long.";
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          responseText.innerText = "Error: Password and Confirm Password do not match.";
+          return;
+        }
+      }
+
+      const payload = { username, password, role };
+
+      if (!isLogin) {
+          payload.confirmPassword = confirmPasswordInput.value;
+          payload.email = email;
+      }
+
+      try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(payload)
+          });
+
+          if (res.ok) {
+            if (isLogin) {
+              localStorage.setItem("username", username);
+              localStorage.setItem("role", role);
+              alert("Login successful!");
+              if (role === "STUDENT") {
+                // Check if student has completed setup
+                const profileRes = await fetch("/api/student/me", {
+                  credentials: 'include'
+                });
+                
+                if (profileRes.ok) {
+                  const profileData = await profileRes.json();
+                  // If profile has all required fields (dob, mentorId, etc), go to dashboard
+                  if (profileData.dob && profileData.mentorId) {
+                    window.location.href = "student_dashboard.html";
+                  } else {
+                    // First-time student, go to setup
+                    window.location.href = "student_setup.html";
+                  }
+                } else {
+                  // Couldn't check, default to setup for safety
+                  window.location.href = "student_setup.html";
+                }
+              } else if (role === "MENTOR") {
+                // Check if mentor has completed setup
+                const profileRes = await fetch("/api/mentor/me", {
+                  credentials: 'include'
+                });
+                
+                if (profileRes.ok) {
+                  const profileData = await profileRes.json();
+                  // If mentor has filled email and department, go to dashboard
+                  if (profileData.email && profileData.department) {
+                    window.location.href = "mentor_dashboard.html";
+                  } else {
+                    // First-time mentor, go to setup
+                    window.location.href = "mentor_setup.html";
+                  }
+                } else {
+                  // Couldn't check, default to setup for safety
+                  window.location.href = "mentor_setup.html";
+                }
+              }
+            } else {
+              alert("Sign up successful! Please login.");
+              window.location.reload();
+            }
+          } else {
+            responseText.innerText = await res.text();
+          }
+      } catch (error) {
+          responseText.innerText = "An unexpected error occurred. Please try again.";
+          console.error('Fetch error:', error);
+      }
+    }
+</script>
+</body>
+</html>
